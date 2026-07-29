@@ -2,7 +2,7 @@
   "title": "Транзакции пользователей taxiCRM (BECAS)",
   "source": "https://becas.taxicrm.ru/transactions",
   "range": "2025-01 .. 2026-06",
-  "exported_at": "2026-07-29T08:52:03.858829+00:00",
+  "exported_at": "2026-07-29T08:55:04.875916+00:00",
   "status": "partial",
   "total_count": 2121008,
   "months": [
