@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лизинговый калькулятор</title>
+    <style>
+        tr {
+            vertical-align: top;
+        }
+        .innerTable {
+            border: #000 1px solid;
+        }
+        .innerTable td, th {
+            border: #000 1px solid;
+            padding: 1px;
+            margin: 0;
+            text-align: center;
+        }
+        #srcTable input {
+            border: 0;
+            background-color: ivory;
+        }
+        #calcTable td, #calcTable th {
+            border: 1px #000000 solid;
+            width: 150px;
+        }
+        td.name {
+            text-align: left;
+        }
+        input {
+            text-align: center;
+        }
+        input.name {
+            text-align: left;
+        }
+        tfoot td {
+            text-align: center;
+        }
+        .paysGraph {
+            padding-left: 20px !important;
+        }
+        .numbers, .sumHi, .sumMd, .sumLo, .sumTotal {
+            text-align: right;
+        }
+        .sumHi {
+            color: #c00000;
+        }
+        .sumMd {
+            color: #ed7d31;
+        }
+        .sumLo {
+            color: #70ad47;
+        }
+        .sumTotal {
+            color: #4472c4;
+            font-weight: bold;
+        }
+        .header {
+            font-weight: bold;
+            padding: 3px 5px;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+            width: 100px;
+        }
+    </style>
+</head>
+<body>
+<h1>Лизинговый калькулятор</h1>
+
+<table style="width: 100%">
+    <tr>
+        <td style="width: 30%" class="name">
+            <form id="calcForm">
+                <button type="button" id="addLine">Добавить лизинг</button><br /><br />
+                <table id="srcTable" class="innerTable">
+                    <thead>
+                        <tr>
+                            <th>Название лизинга</th>
+                            <th>Машин</th>
+                            <th>Платеж в месяц</th>
+                            <th>Срок лизинга(мес.)</th>
+                            <th>Дата платежа<br />(Число месяца)</th>
+                            <th>Дата начала лизинга</th>
+                            <th>Удалить лизинг</th>
+                        </tr>
+                    </thead>
+                    <tbody id="srcTableBody"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td class="name header">Всего:</td>
+                            <td id="carsTotal" class="sumTotal"></td>
+                            <td id="payTotal" class="sumTotal"></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </form>
+            <table>
+                <tr>
+                    <td><button type="button" id="calculate">Посчитать</button></td>
+                    <td><button type="button" id="clearData">Очистить</button></td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <table id="calcTable" border="1">
+                <thead>
+                    <tr>
+                        <th>Лизинг</th>
+                        <th>Машины</th>
+                        <th>% машин</th>
+                        <th>Оплата</th>
+                        <th>% оплаты</th>
+                        <th>Оплата на 1 ед/мес</th>
+                        <th>Всего</th>
+                        <th>Месяцев</th>
+                        <th>Выплачено<br />месяцев</th>
+                        <th>Выплачено<br />сумма</th>
+                        <th>Остаток<br />месяцев</th>
+                        <th>Остаток<br />сумма</th>
+                        <th>Остаток на<br />одну машину</th>
+                    </tr>
+                </thead>
+                <tbody id="calcTableBody"></tbody>
+                <tfoot>
+                    <tr>
+                        <td class="name header">Всего:</td>
+                        <td id="totalCars" class="sumTotal"></td>
+                        <td id="totalCarsPercent" class="sumTotal"></td>
+                        <td id="totalPays" class="sumTotal"></td>
+                        <td id="totalPaysPercent" class="sumTotal"></td>
+                        <td id="totalPaysByOne" class="sumTotal"></td>
+                        <td id="totalPaysTotal" class="sumTotal"></td>
+                        <td></td>
+                        <td></td>
+                        <td id="totalPayd" class="sumTotal"></td>
+                        <td></td>
+                        <td id="totalLeft" class="sumTotal"></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <br /><p>Платежи по дням</p>
+            <table class="innerTable" id="paysTable"></table>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <br /><p>График платежей</p>
+            <table class="innerTable" id="paysGraphTable"></table>
+        </td>
+    </tr>
+</table>
+<div style="margin-top: 100px;"></div>
+
+<script>
+var STORAGE_KEY = 'leasingCalculatorData';
+
+var fields = [
+    {'name': 'name', 'type': 'text'},
+    {'name': 'cars', 'type': 'number'},
+    {'name': 'pays', 'type': 'number'},
+    {'name': 'months', 'type': 'number'},
+    {'name': 'date', 'type': 'number'},
+    {'name': 'lizBegin', 'type': 'date'}
+];
+
+function addLine(values) {
+    values = values || {};
+    let tdName;
+    let trCont = document.createElement('tr');
+    fields.forEach(function (elm) {
+        let inputName = document.createElement('input');
+        inputName.type = elm.type;
+        inputName.className = elm.name;
+        inputName.name = elm.name + '[]';
+        if (elm.name === 'date') {
+            inputName.min = '1';
+            inputName.max = '31';
+        }
+        if (values[elm.name] !== undefined && values[elm.name] !== null) {
+            inputName.value = values[elm.name];
+        }
+        inputName.addEventListener('change', onInputChange);
+        tdName = document.createElement('td');
+        tdName.appendChild(inputName);
+        trCont.appendChild(tdName);
+    });
+    tdName = document.createElement('td');
+    let button = document.createElement('button');
+    button.type = 'button';
+    button.addEventListener('click', rowDelete.bind(null, button));
+    button.innerText = 'Удалить';
+    tdName.appendChild(button);
+    trCont.appendChild(tdName);
+    document.getElementById('srcTableBody').appendChild(trCont);
+}
+
+function onInputChange() {
+    getSum();
+    save();
+}
+
+function calc() {
+    let opts = { maximumFractionDigits: 2, style: 'decimal' };
+    let paysGraph = new Map();
+    let liz = [];
+    let carsSum = 0;
+    let paysSum = 0;
+    let carsPercentSum = 0;
+    let paysPercentSum = 0;
+    let byOneSumArr = [];
+    let byOneSum = 0;
+    let byOneSumPerc = 0;
+    let totalSum = 0;
+    let totalPayd = 0;
+    let totalLeft = 0;
+    let elms = document.getElementById('srcTableBody').getElementsByTagName('tr');
+    let elmsList = Array.prototype.slice.call(elms);
+
+    elmsList.forEach(function (elm) {
+        let name = elm.getElementsByClassName('name')[0].value;
+        if (name === '') { return; }
+        let cars = getNumeric(elm.getElementsByClassName('cars')[0].value);
+        let pays = getNumeric(elm.getElementsByClassName('pays')[0].value);
+        let months = getNumeric(elm.getElementsByClassName('months')[0].value);
+        let date = getNumeric(elm.getElementsByClassName('date')[0].value);
+        let lizBegin = elm.getElementsByClassName('lizBegin')[0].value;
+        let monthsPayd = 0;
+        let dateEnd = '';
+        let lizEnd = '';
+        if (lizBegin !== '') {
+            monthsPayd = monthsDiff(lizBegin);
+            if (monthsPayd < 0) monthsPayd = 0;
+            if (monthsPayd > months) monthsPayd = months;
+            dateEnd = new Date(lizBegin);
+            dateEnd.setMonth(dateEnd.getMonth() + months);
+            lizEnd = getDateStr(dateEnd);
+        }
+        liz.push({
+            'name': name,
+            'cars': cars,
+            'pays': pays,
+            'months': months,
+            'monthsPayd': monthsPayd,
+            'date': date,
+            'lizBegin': lizBegin,
+            'lizEnd': lizEnd,
+            'carsPercent': 0,
+            'paysPercent': 0,
+            'byOne': 0,
+            'byTotal': 0
+        });
+        carsSum += cars;
+        paysSum += pays;
+
+        let key = ('0' + date).slice(-2);
+        if (paysGraph.has(key)) {
+            let payGraph = paysGraph.get(key);
+            payGraph.sum += pays;
+        } else {
+            paysGraph.set(key, {'sum': pays});
+        }
+    });
+
+    if (carsSum > 0 && paysSum > 0) {
+        liz.forEach(function (value) {
+            let carsPercent = value.cars / (carsSum / 100);
+            let paysPercent = value.pays / (paysSum / 100);
+            let byOne = value.pays / value.cars;
+            let total = value.pays * value.months;
+            value.carsPercent = carsPercent;
+            value.paysPercent = paysPercent;
+            value.byOne = byOne;
+            value.total = total;
+            carsPercentSum += carsPercent;
+            paysPercentSum += paysPercent;
+            byOneSumArr.push(getNumeric(byOne));
+            totalSum += total;
+
+            value.monthsLeft = 0;
+            value.monthsPaydSum = 0;
+            value.monthsLeftSum = 0;
+
+            if (value.lizBegin !== '') {
+                value.monthsLeft = value.months - value.monthsPayd;
+                if (value.monthsLeft < 0) value.monthsLeft = 0;
+                value.monthsPaydSum = value.monthsPayd * value.pays;
+                value.monthsLeftSum = value.monthsLeft * value.pays;
+            }
+            totalPayd += value.monthsPaydSum;
+            totalLeft += value.monthsLeftSum;
+        });
+        byOneSumArr.forEach(function (val) {
+            byOneSum += val;
+        });
+        byOneSumPerc = byOneSum;
+        byOneSum = byOneSum / byOneSumArr.length;
+    }
+
+    let byOnePercent = 0;
+    let table = document.getElementById('calcTableBody');
+    table.innerHTML = '';
+    liz.forEach(function (value) {
+        let tr = document.createElement('tr');
+        let td;
+        td = document.createElement('td');
+        td.innerText = value.name;
+        td.className = 'name header';
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        td.className = 'numbers';
+        td.innerText = value.cars.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        if (value.carsPercent > 20) td.className = 'sumHi';
+        else if (value.carsPercent > 10 && value.carsPercent <= 20) td.className = 'sumMd';
+        else td.className = 'sumLo';
+        td.innerText = value.carsPercent.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        let payClass;
+        if (value.paysPercent > 20) payClass = 'sumHi';
+        else if (value.paysPercent > 10 && value.paysPercent <= 20) payClass = 'sumMd';
+        else payClass = 'sumLo';
+        td.className = payClass;
+        td.innerText = value.pays.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        td.className = payClass;
+        td.innerText = value.paysPercent.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        byOnePercent = byOneSumPerc > 0 ? value.byOne / (byOneSumPerc / 100) : 0;
+        if (byOnePercent > 20) td.className = 'sumHi';
+        else if (byOnePercent >= 10 && byOnePercent <= 20) td.className = 'sumMd';
+        else td.className = 'sumLo';
+        td.innerText = value.byOne.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        td.className = 'numbers';
+        td.innerText = value.total.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        td.className = 'numbers';
+        td.innerText = value.months.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        td.className = 'numbers';
+        td.innerText = value.monthsPayd.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        td.className = 'numbers';
+        td.innerText = value.monthsPaydSum.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        td.className = 'numbers';
+        td.innerText = value.monthsLeft.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        td = document.createElement('td');
+        td.className = 'numbers';
+        td.innerText = value.monthsLeftSum.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        let leftByOne = value.cars > 0 ? value.monthsLeftSum / value.cars : 0;
+        td = document.createElement('td');
+        td.className = 'numbers';
+        td.innerText = leftByOne.toLocaleString('ru', opts);
+        tr.appendChild(td);
+
+        table.appendChild(tr);
+    });
+
+    let paysGraphSorted = new Map([...paysGraph.entries()].sort());
+    table = document.getElementById('paysTable');
+    table.innerHTML = '';
+    let trDate = document.createElement('tr');
+    let trSum = document.createElement('tr');
+    let td;
+    td = document.createElement('td');
+    td.innerText = 'Число месяца';
+    td.style = 'text-align:left;padding-right:20px;';
+    trDate.appendChild(td);
+    td = document.createElement('td');
+    td.innerText = 'Сумма платежа';
+    td.style = 'text-align:left;padding-right:20px;';
+    trSum.appendChild(td);
+    paysGraphSorted.forEach(function (pay, date) {
+        td = document.createElement('td');
+        td.innerText = date;
+        td.style = 'text-align:center;padding:0 15px;';
+        trDate.appendChild(td);
+        td = document.createElement('td');
+        td.innerText = pay.sum.toLocaleString('ru', opts);
+        td.style = 'text-align:center;padding:0 15px;';
+        trSum.appendChild(td);
+    });
+    table.appendChild(trDate);
+    table.appendChild(trSum);
+
+    document.getElementById('totalCars').innerText = carsSum.toLocaleString('ru', opts);
+    document.getElementById('totalCarsPercent').innerText = carsPercentSum.toLocaleString('ru', opts);
+    document.getElementById('totalPays').innerText = paysSum.toLocaleString('ru', opts);
+    document.getElementById('totalPaysPercent').innerText = paysPercentSum.toLocaleString('ru', opts);
+    document.getElementById('totalPaysByOne').innerText = byOneSum.toLocaleString('ru', opts);
+    document.getElementById('totalPaysTotal').innerText = totalSum.toLocaleString('ru', opts);
+    document.getElementById('totalPayd').innerText = totalPayd.toLocaleString('ru', opts);
+    document.getElementById('totalLeft').innerText = totalLeft.toLocaleString('ru', opts);
+
+    let dateMin = null;
+    let dateMax = null;
+    liz.forEach(function (value) {
+        if (!value.lizBegin || !value.lizEnd) return;
+        let dateBegin = new Date(value.lizBegin);
+        let dateEnd = new Date(value.lizEnd);
+        if (dateMin === null || dateBegin < dateMin) dateMin = new Date(dateBegin);
+        if (dateMax === null || dateEnd > dateMax) dateMax = new Date(dateEnd);
+    });
+
+    let pays = new Map();
+    if (dateMin !== null && dateMax !== null) {
+        let dateCur = new Date(dateMin);
+        while (dateCur <= dateMax) {
+            liz.forEach(function (value) {
+                if (!value.lizBegin || !value.lizEnd) return;
+                let dateBegin = new Date(value.lizBegin);
+                let dateEnd = new Date(value.lizEnd);
+                if (dateBegin <= dateCur && dateEnd > dateCur) {
+                    if (!pays.has(dateCur.getFullYear())) {
+                        pays.set(dateCur.getFullYear(), new Map());
+                    }
+                    let yr = pays.get(dateCur.getFullYear());
+                    let month = dateCur.getMonth() + 1;
+                    if (!yr.has(month)) {
+                        yr.set(month, 0);
+                    }
+                    yr.set(month, yr.get(month) + value.pays);
+                }
+            });
+            dateCur.setMonth(dateCur.getMonth() + 1);
+        }
+    }
+
+    let graphTable = document.getElementById('paysGraphTable');
+    graphTable.innerHTML = '';
+    let tr = document.createElement('tr');
+    for (let n = 0; n <= 12; n++) {
+        let cell = document.createElement('td');
+        if (n > 0) {
+            cell.className = 'header';
+            cell.innerText = ('0' + n).slice(-2);
+        }
+        tr.appendChild(cell);
+    }
+    graphTable.appendChild(tr);
+    pays.forEach(function (value, key) {
+        tr = document.createElement('tr');
+        td = document.createElement('td');
+        td.style = 'text-align:left;padding-right:35px;';
+        td.className = 'name header';
+        td.innerText = key;
+        tr.appendChild(td);
+        let iter = 1;
+        let month = 1;
+        value.forEach(function (value1, key1) {
+            while (iter < key1) {
+                td = document.createElement('td');
+                tr.appendChild(td);
+                iter++;
+            }
+            td = document.createElement('td');
+            td.innerText = value1.toLocaleString('ru', opts);
+            td.className = 'numbers paysGraph';
+            tr.appendChild(td);
+            iter++;
+            month = key1;
+        });
+        while (month < 12) {
+            td = document.createElement('td');
+            tr.appendChild(td);
+            month++;
+        }
+        graphTable.appendChild(tr);
+    });
+
+    save();
+}
+
+function getSum() {
+    let opts = { maximumFractionDigits: 2, style: 'decimal' };
+    let elms = document.getElementById('srcTableBody').getElementsByTagName('tr');
+    let elmsList = Array.prototype.slice.call(elms);
+    let carsSum = 0;
+    let paysSum = 0;
+    elmsList.forEach(function (elm) {
+        let cars = getNumeric(elm.getElementsByClassName('cars')[0].value);
+        let pays = getNumeric(elm.getElementsByClassName('pays')[0].value);
+        carsSum += cars;
+        paysSum += pays;
+    });
+    document.getElementById('carsTotal').innerText = carsSum.toLocaleString('ru', opts);
+    document.getElementById('payTotal').innerText = paysSum.toLocaleString('ru', opts);
+}
+
+function getNumeric(value) {
+    let val = parseFloat(value);
+    if (isNaN(val)) val = 0;
+    return val;
+}
+
+function monthsDiff(date) {
+    let today = new Date();
+    let diff = new Date(date);
+    let yrs = today.getFullYear() - diff.getFullYear();
+    let mnths = today.getMonth() - diff.getMonth();
+    let days = today.getDate() - diff.getDate();
+    if (days < 0) mnths -= 1;
+    mnths += (yrs * 12);
+    return mnths;
+}
+
+function getDateStr(date) {
+    return date.getFullYear() + '-' + (('0' + (date.getMonth() + 1)).slice(-2)) + '-' + (('0' + date.getDate()).slice(-2));
+}
+
+function collectRows() {
+    let rows = [];
+    let elms = document.getElementById('srcTableBody').getElementsByTagName('tr');
+    Array.prototype.slice.call(elms).forEach(function (elm) {
+        rows.push({
+            name: elm.getElementsByClassName('name')[0].value,
+            cars: elm.getElementsByClassName('cars')[0].value,
+            pays: elm.getElementsByClassName('pays')[0].value,
+            months: elm.getElementsByClassName('months')[0].value,
+            date: elm.getElementsByClassName('date')[0].value,
+            lizBegin: elm.getElementsByClassName('lizBegin')[0].value
+        });
+    });
+    return rows;
+}
+
+function save() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collectRows()));
+    } catch (e) {}
+}
+
+function load() {
+    try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+    } catch (e) {
+        return null;
+    }
+}
+
+function clearAll() {
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById('srcTableBody').innerHTML = '';
+    addLine();
+    addLine();
+    getSum();
+    calc();
+}
+
+function rowDelete(elm) {
+    elm = elm.parentNode.parentNode;
+    elm.parentNode.removeChild(elm);
+    getSum();
+    save();
+}
+
+function init() {
+    let saved = load();
+    if (saved && saved.length) {
+        saved.forEach(function (row) {
+            addLine(row);
+        });
+    } else {
+        addLine({
+            name: 'vcb cv',
+            cars: '10',
+            pays: '550000',
+            months: '36',
+            date: '01',
+            lizBegin: '2025-01-01'
+        });
+        addLine({
+            name: 'fgdgfd',
+            cars: '10',
+            pays: '500000',
+            months: '36',
+            date: '12',
+            lizBegin: '2026-03-10'
+        });
+    }
+
+    document.getElementById('addLine').addEventListener('click', function () {
+        addLine();
+        save();
+    });
+    document.getElementById('calculate').addEventListener('click', calc);
+    document.getElementById('clearData').addEventListener('click', clearAll);
+
+    getSum();
+    calc();
+}
+
+init();
+</script>
+</body>
+</html>
