@@ -2,9 +2,9 @@
   "title": "Транзакции пользователей taxiCRM (BECAS)",
   "source": "https://becas.taxicrm.ru/transactions",
   "range": "2025-01 .. 2026-06",
-  "exported_at": "2026-07-29T08:55:04.875916+00:00",
-  "status": "partial",
-  "total_count": 2121008,
+  "exported_at": "2026-07-29T08:58:47.802783+00:00",
+  "status": "complete",
+  "total_count": 2579236,
   "months": [
     {
       "period": "2025-01",
@@ -102,6 +102,136 @@
       "files": [
         "transactions_2025-08.csv.gz",
         "2025-08/day_*.csv.gz"
+      ]
+    },
+    {
+      "period": "2025-09",
+      "date_start": "01.09.2025",
+      "date_end": "30.09.2025",
+      "count": 458228,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2025-09.csv.gz",
+        "2025-09/day_*.csv.gz"
+      ]
+    },
+    {
+      "period": "2025-10",
+      "date_start": "01.10.2025",
+      "date_end": "31.10.2025",
+      "count": 0,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2025-10.csv.gz",
+        "2025-10/day_*.csv.gz"
+      ]
+    },
+    {
+      "period": "2025-11",
+      "date_start": "01.11.2025",
+      "date_end": "30.11.2025",
+      "count": 0,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2025-11.csv.gz",
+        "2025-11/day_*.csv.gz"
+      ]
+    },
+    {
+      "period": "2025-12",
+      "date_start": "01.12.2025",
+      "date_end": "31.12.2025",
+      "count": 0,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2025-12.csv.gz",
+        "2025-12/day_*.csv.gz"
+      ]
+    },
+    {
+      "period": "2026-01",
+      "date_start": "01.01.2026",
+      "date_end": "31.01.2026",
+      "count": 0,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2026-01.csv.gz",
+        "2026-01/day_*.csv.gz"
+      ]
+    },
+    {
+      "period": "2026-02",
+      "date_start": "01.02.2026",
+      "date_end": "28.02.2026",
+      "count": 0,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2026-02.csv.gz",
+        "2026-02/day_*.csv.gz"
+      ]
+    },
+    {
+      "period": "2026-03",
+      "date_start": "01.03.2026",
+      "date_end": "31.03.2026",
+      "count": 0,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2026-03.csv.gz",
+        "2026-03/day_*.csv.gz"
+      ]
+    },
+    {
+      "period": "2026-04",
+      "date_start": "01.04.2026",
+      "date_end": "30.04.2026",
+      "count": 0,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2026-04.csv.gz",
+        "2026-04/day_*.csv.gz"
+      ]
+    },
+    {
+      "period": "2026-05",
+      "date_start": "01.05.2026",
+      "date_end": "31.05.2026",
+      "count": 0,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2026-05.csv.gz",
+        "2026-05/day_*.csv.gz"
+      ]
+    },
+    {
+      "period": "2026-06",
+      "date_start": "01.06.2026",
+      "date_end": "30.06.2026",
+      "count": 0,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2026-06.csv.gz",
+        "2026-06/day_*.csv.gz"
       ]
     }
   ]

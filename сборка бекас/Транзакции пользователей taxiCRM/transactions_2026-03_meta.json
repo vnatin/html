@@ -1,0 +1,13 @@
+{
+  "period": "2026-03",
+  "date_start": "01.03.2026",
+  "date_end": "31.03.2026",
+  "count": 0,
+  "split": true,
+  "error": null,
+  "storage": "daily_csv_gz + monthly_csv_gz",
+  "files": [
+    "transactions_2026-03.csv.gz",
+    "2026-03/day_*.csv.gz"
+  ]
+}
