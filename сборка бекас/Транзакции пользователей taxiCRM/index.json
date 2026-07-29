@@ -2,9 +2,9 @@
   "title": "Транзакции пользователей taxiCRM (BECAS)",
   "source": "https://becas.taxicrm.ru/transactions",
   "range": "2025-01 .. 2026-06",
-  "exported_at": "2026-07-29T08:24:23.153857+00:00",
+  "exported_at": "2026-07-29T08:46:31.897877+00:00",
   "status": "partial",
-  "total_count": 1201637,
+  "total_count": 2121008,
   "months": [
     {
       "period": "2025-01",
@@ -90,6 +90,19 @@
         "transactions_2025-07.csv.gz"
       ],
       "note": "Daily parts assembled into monthly CSV; day files removed to reduce size"
+    },
+    {
+      "period": "2025-08",
+      "date_start": "01.08.2025",
+      "date_end": "31.08.2025",
+      "count": 919371,
+      "split": true,
+      "error": null,
+      "storage": "daily_csv_gz + monthly_csv_gz",
+      "files": [
+        "transactions_2025-08.csv.gz",
+        "2025-08/day_*.csv.gz"
+      ]
     }
   ]
 }
