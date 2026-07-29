@@ -1,0 +1,83 @@
+{
+  "title": "Транзакции пользователей taxiCRM (BECAS)",
+  "source": "https://becas.taxicrm.ru/transactions",
+  "range": "2025-01 .. 2026-06",
+  "exported_at": "2026-07-29T07:44:39.269032Z",
+  "status": "partial",
+  "note": "Выгружены месяцы 2025-01..2025-06. 2025-07..2026-06 — после повторного входа.",
+  "total_count": 246425,
+  "months": [
+    {
+      "period": "2025-01",
+      "date_start": "01.01.2025",
+      "date_end": "31.01.2025",
+      "count": 42498,
+      "split": false,
+      "error": null,
+      "files": [
+        "transactions_2025-01.json.gz",
+        "transactions_2025-01.csv.gz"
+      ]
+    },
+    {
+      "period": "2025-02",
+      "date_start": "01.02.2025",
+      "date_end": "28.02.2025",
+      "count": 46217,
+      "split": false,
+      "error": null,
+      "files": [
+        "transactions_2025-02.json.gz",
+        "transactions_2025-02.csv.gz"
+      ]
+    },
+    {
+      "period": "2025-03",
+      "date_start": "01.03.2025",
+      "date_end": "31.03.2025",
+      "count": 39726,
+      "split": false,
+      "error": null,
+      "files": [
+        "transactions_2025-03.json.gz",
+        "transactions_2025-03.csv.gz"
+      ]
+    },
+    {
+      "period": "2025-04",
+      "date_start": "01.04.2025",
+      "date_end": "30.04.2025",
+      "count": 43415,
+      "split": false,
+      "error": null,
+      "files": [
+        "transactions_2025-04.json.gz",
+        "transactions_2025-04.csv.gz"
+      ]
+    },
+    {
+      "period": "2025-05",
+      "date_start": "01.05.2025",
+      "date_end": "31.05.2025",
+      "count": 38598,
+      "split": false,
+      "error": null,
+      "files": [
+        "transactions_2025-05.json.gz",
+        "transactions_2025-05.csv.gz"
+      ]
+    },
+    {
+      "period": "2025-06",
+      "date_start": "01.06.2025",
+      "date_end": "30.06.2025",
+      "count": 35971,
+      "split": false,
+      "error": null,
+      "files": [
+        "transactions_2025-06.json.gz",
+        "transactions_2025-06.csv.gz"
+      ]
+    }
+  ]
+}

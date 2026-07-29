@@ -1,0 +1,12 @@
+{
+  "period": "2025-04",
+  "date_start": "01.04.2025",
+  "date_end": "30.04.2025",
+  "count": 43415,
+  "split": false,
+  "error": null,
+  "files": [
+    "transactions_2025-04.json.gz",
+    "transactions_2025-04.csv.gz"
+  ]
+}
