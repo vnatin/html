@@ -1,0 +1,13 @@
+{
+  "period": "2025-09",
+  "date_start": "01.09.2025",
+  "date_end": "30.09.2025",
+  "count": 458228,
+  "split": true,
+  "error": null,
+  "storage": "daily_csv_gz + monthly_csv_gz",
+  "files": [
+    "transactions_2025-09.csv.gz",
+    "2025-09/day_*.csv.gz"
+  ]
+}
